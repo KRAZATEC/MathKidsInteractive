@@ -1,13 +1,41 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { OrbitControls, Text } from '@react-three/drei';
+import { OrbitControls, Text, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import Teacher from './Teacher';
 import Student from './Student';
 import Blackboard from './Blackboard';
+import { useClassroom } from '../lib/stores/useClassroom';
 
 const Classroom3D: React.FC = () => {
   const classroomRef = useRef<THREE.Group>(null);
+  const { timeOfDay, season } = useClassroom();
+
+  // Pre-calculate seasonal decorations
+  const seasonalDecorations = useMemo(() => {
+    switch (season) {
+      case 'spring':
+        return { color: '#FFB6C1', emoji: '🌸', decorations: ['🌷', '🦋', '🐝'] };
+      case 'summer':
+        return { color: '#FFD700', emoji: '☀️', decorations: ['🌻', '🦜', '🌺'] };
+      case 'fall':
+        return { color: '#FF8C00', emoji: '🍂', decorations: ['🍁', '🎃', '🦔'] };
+      case 'winter':
+        return { color: '#87CEEB', emoji: '❄️', decorations: ['⛄', '🎄', '❄️'] };
+    }
+  }, [season]);
+
+  // Calculate lighting based on time of day
+  const lightingIntensity = useMemo(() => {
+    switch (timeOfDay) {
+      case 'morning':
+        return { ambient: 0.6, directional: 1, skyColor: '#87CEEB' };
+      case 'afternoon':
+        return { ambient: 0.8, directional: 1.2, skyColor: '#FFD700' };
+      case 'evening':
+        return { ambient: 0.4, directional: 0.6, skyColor: '#FF6B6B' };
+    }
+  }, [timeOfDay]);
 
   useFrame((state) => {
     // Gentle camera movement for a living feel
@@ -18,16 +46,20 @@ const Classroom3D: React.FC = () => {
 
   return (
     <group ref={classroomRef}>
-      {/* Lighting */}
-      <ambientLight intensity={0.6} />
+      {/* Dynamic Lighting */}
+      <ambientLight intensity={lightingIntensity.ambient} />
       <directionalLight
         position={[10, 10, 5]}
-        intensity={1}
+        intensity={lightingIntensity.directional}
+        color={lightingIntensity.skyColor}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
       />
       <pointLight position={[0, 5, 0]} intensity={0.3} color="#FFF6A1" />
+      
+      {/* Stars for evening */}
+      {timeOfDay === 'evening' && <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />}
 
       {/* Floor */}
       <mesh receiveShadow position={[0, -0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -96,11 +128,24 @@ const Classroom3D: React.FC = () => {
       <Blackboard position={[0, 2, -4.8]} />
 
       {/* Classroom Decorations */}
-      {/* Window on side wall */}
+      {/* Window on side wall with dynamic sky color */}
       <mesh position={[-5.9, 3, 2]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[2, 1.5]} />
-        <meshLambertMaterial color="#87CEEB" transparent opacity={0.3} />
+        <meshLambertMaterial color={lightingIntensity.skyColor} transparent opacity={0.5} />
       </mesh>
+      
+      {/* Sun/Moon based on time of day */}
+      {timeOfDay !== 'evening' ? (
+        <mesh position={[-5.8, 3.5, 2]}>
+          <sphereGeometry args={[0.3, 16, 16]} />
+          <meshBasicMaterial color="#FFD700" />
+        </mesh>
+      ) : (
+        <mesh position={[-5.8, 3.5, 2]}>
+          <sphereGeometry args={[0.25, 16, 16]} />
+          <meshBasicMaterial color="#F0F0F0" />
+        </mesh>
+      )}
 
       {/* Educational Posters */}
       <Text
@@ -125,7 +170,7 @@ const Classroom3D: React.FC = () => {
         ABC 123
       </Text>
 
-      {/* Potted Plant */}
+      {/* Seasonal Potted Plant */}
       <group position={[4, 0, -4]}>
         <mesh castShadow>
           <cylinderGeometry args={[0.3, 0.4, 0.6, 8]} />
@@ -133,9 +178,34 @@ const Classroom3D: React.FC = () => {
         </mesh>
         <mesh position={[0, 0.8, 0]} castShadow>
           <sphereGeometry args={[0.4, 8, 6]} />
-          <meshLambertMaterial color="#228B22" />
+          <meshLambertMaterial color={seasonalDecorations.color} />
         </mesh>
       </group>
+
+      {/* Seasonal Wall Decorations */}
+      {seasonalDecorations.decorations.map((decoration, index) => (
+        <Text
+          key={index}
+          position={[5.8, 3.5 - index * 0.8, 1]}
+          rotation={[0, -Math.PI / 2, 0]}
+          fontSize={0.4}
+          anchorX="center"
+          anchorY="middle"
+        >
+          {decoration}
+        </Text>
+      ))}
+
+      {/* Seasonal Banner */}
+      <Text
+        position={[0, 5.5, -4.9]}
+        fontSize={0.3}
+        color={seasonalDecorations.color}
+        anchorX="center"
+        anchorY="middle"
+      >
+        {season.toUpperCase()} {seasonalDecorations.emoji}
+      </Text>
 
       {/* Camera Controls (limited movement for classroom feel) */}
       <OrbitControls

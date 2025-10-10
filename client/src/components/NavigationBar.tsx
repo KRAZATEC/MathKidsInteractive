@@ -1,7 +1,8 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAudio } from '../lib/stores/useAudio';
 import { useAuth, type AuthUser } from '../lib/stores/useAuth';
+import { useClassroom } from '../lib/stores/useClassroom';
 import type { AppMode } from '../App';
 
 interface NavigationBarProps {
@@ -14,6 +15,8 @@ interface NavigationBarProps {
 const NavigationBar: React.FC<NavigationBarProps> = ({ currentMode, onModeChange, onAuthClick, user }) => {
   const { isMuted, toggleMute } = useAudio();
   const { logout } = useAuth();
+  const { timeOfDay, season, cycleTime, cycleSeason } = useClassroom();
+  const [showControls, setShowControls] = useState(false);
 
   const navItems = [
     { id: 'home', label: 'Home', icon: '🏠', mode: 'home' as AppMode },
@@ -85,6 +88,55 @@ const NavigationBar: React.FC<NavigationBarProps> = ({ currentMode, onModeChange
             Login / Sign Up
           </motion.button>
         )}
+
+        {/* Classroom Controls */}
+        <div className="relative">
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setShowControls(!showControls)}
+            className="flex items-center justify-center w-12 h-12 rounded-full bg-purple-400 text-white font-bold text-xl hover:bg-purple-500 transition-all duration-200"
+          >
+            ⚙️
+          </motion.button>
+
+          <AnimatePresence>
+            {showControls && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="absolute right-0 top-14 bg-white rounded-2xl shadow-2xl p-4 min-w-[200px] z-50"
+              >
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-sm font-bold text-gray-600 mb-1">Time of Day</p>
+                    <button
+                      onClick={cycleTime}
+                      className="w-full px-3 py-2 bg-blue-100 hover:bg-blue-200 rounded-lg font-bold text-blue-700 transition-colors"
+                    >
+                      {timeOfDay === 'morning' && '🌅 Morning'}
+                      {timeOfDay === 'afternoon' && '☀️ Afternoon'}
+                      {timeOfDay === 'evening' && '🌙 Evening'}
+                    </button>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-gray-600 mb-1">Season</p>
+                    <button
+                      onClick={cycleSeason}
+                      className="w-full px-3 py-2 bg-green-100 hover:bg-green-200 rounded-lg font-bold text-green-700 transition-colors"
+                    >
+                      {season === 'spring' && '🌸 Spring'}
+                      {season === 'summer' && '☀️ Summer'}
+                      {season === 'fall' && '🍂 Fall'}
+                      {season === 'winter' && '❄️ Winter'}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Sound Control */}
         <motion.button
