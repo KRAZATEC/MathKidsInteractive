@@ -15,6 +15,7 @@ const AdventureMode: React.FC = () => {
     gamePhase,
     selectedAnswer,
     correctAnswer,
+    currentDifficulty,
     nextQuestion,
     selectAnswer,
     startQuiz,
@@ -233,6 +234,21 @@ const AdventureMode: React.FC = () => {
               className="bg-yellow-400 text-white px-6 py-3 rounded-2xl font-bold text-xl shadow-lg"
             >
               🌟 Score: {score}
+            </motion.div>
+
+            {/* Difficulty Level */}
+            <motion.div
+              initial={{ y: -50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className={`px-6 py-3 rounded-2xl font-bold text-xl shadow-lg ${
+                currentDifficulty === 'beginner' ? 'bg-green-500 text-white' :
+                currentDifficulty === 'intermediate' ? 'bg-orange-500 text-white' :
+                'bg-red-500 text-white'
+              }`}
+            >
+              {currentDifficulty === 'beginner' && '⭐ Beginner'}
+              {currentDifficulty === 'intermediate' && '⭐⭐ Intermediate'}
+              {currentDifficulty === 'advanced' && '⭐⭐⭐ Advanced'}
             </motion.div>
 
             {/* Progress */}

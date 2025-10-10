@@ -17,6 +17,9 @@ interface MathState {
   score: number;
   selectedAnswer: string | null;
   correctAnswer: string | null;
+  currentDifficulty: 'beginner' | 'intermediate' | 'advanced';
+  consecutiveCorrect: number;
+  consecutiveWrong: number;
   
   // Actions
   nextLesson: () => void;
@@ -28,6 +31,7 @@ interface MathState {
   selectAnswer: (answer: string) => void;
   nextQuestion: () => void;
   restartQuiz: () => void;
+  setDifficulty: (difficulty: 'beginner' | 'intermediate' | 'advanced') => void;
 }
 
 export const useMath = create<MathState>((set, get) => ({
@@ -39,10 +43,13 @@ export const useMath = create<MathState>((set, get) => ({
   gamePhase: 'ready',
   currentQuestion: null,
   questionNumber: 0,
-  totalQuestions: mathQuestions.length,
+  totalQuestions: 10, // Fixed number of questions per quiz
   score: 0,
   selectedAnswer: null,
   correctAnswer: null,
+  currentDifficulty: 'beginner',
+  consecutiveCorrect: 0,
+  consecutiveWrong: 0,
   
   // Learning Mode actions
   nextLesson: () => {
@@ -91,31 +98,56 @@ export const useMath = create<MathState>((set, get) => ({
   
   // Adventure Mode actions
   startQuiz: () => {
-    const shuffledQuestions = [...mathQuestions].sort(() => Math.random() - 0.5);
+    const { currentDifficulty } = get();
+    const questionsForDifficulty = mathQuestions.filter(q => q.difficulty === currentDifficulty);
+    const shuffledQuestions = [...questionsForDifficulty].sort(() => Math.random() - 0.5);
     set({
       gamePhase: 'question',
       currentQuestion: shuffledQuestions[0],
       questionNumber: 1,
       score: 0,
       selectedAnswer: null,
-      correctAnswer: null
+      correctAnswer: null,
+      consecutiveCorrect: 0,
+      consecutiveWrong: 0
     });
   },
   
   selectAnswer: (answer: string) => {
-    const { currentQuestion, score } = get();
+    const { currentQuestion, score, consecutiveCorrect, consecutiveWrong, currentDifficulty } = get();
     if (!currentQuestion) return;
     
     const isCorrect = answer === currentQuestion.correctAnswer;
+    const newConsecutiveCorrect = isCorrect ? consecutiveCorrect + 1 : 0;
+    const newConsecutiveWrong = isCorrect ? 0 : consecutiveWrong + 1;
+    
+    // Adaptive difficulty: Increase difficulty after 3 consecutive correct answers
+    let newDifficulty = currentDifficulty;
+    if (newConsecutiveCorrect >= 3 && currentDifficulty === 'beginner') {
+      newDifficulty = 'intermediate';
+    } else if (newConsecutiveCorrect >= 3 && currentDifficulty === 'intermediate') {
+      newDifficulty = 'advanced';
+    }
+    
+    // Decrease difficulty after 3 consecutive wrong answers
+    if (newConsecutiveWrong >= 3 && currentDifficulty === 'advanced') {
+      newDifficulty = 'intermediate';
+    } else if (newConsecutiveWrong >= 3 && currentDifficulty === 'intermediate') {
+      newDifficulty = 'beginner';
+    }
+    
     set({
       selectedAnswer: answer,
       correctAnswer: currentQuestion.correctAnswer,
-      score: isCorrect ? score + 1 : score
+      score: isCorrect ? score + 1 : score,
+      consecutiveCorrect: newConsecutiveCorrect,
+      consecutiveWrong: newConsecutiveWrong,
+      currentDifficulty: newDifficulty
     });
   },
   
   nextQuestion: async () => {
-    const { questionNumber, totalQuestions, score } = get();
+    const { questionNumber, totalQuestions, score, currentDifficulty } = get();
     
     if (questionNumber >= totalQuestions) {
       // Save quiz score to backend
@@ -126,7 +158,7 @@ export const useMath = create<MathState>((set, get) => ({
           body: JSON.stringify({
             score,
             totalQuestions,
-            difficulty: 'beginner', // TODO: Make this dynamic
+            difficulty: currentDifficulty,
           }),
           credentials: 'include',
         });
@@ -139,9 +171,11 @@ export const useMath = create<MathState>((set, get) => ({
         currentQuestion: null
       });
     } else {
-      const shuffledQuestions = [...mathQuestions].sort(() => Math.random() - 0.5);
+      // Get questions for current difficulty
+      const questionsForDifficulty = mathQuestions.filter(q => q.difficulty === currentDifficulty);
+      const shuffledQuestions = [...questionsForDifficulty].sort(() => Math.random() - 0.5);
       set({
-        currentQuestion: shuffledQuestions[questionNumber],
+        currentQuestion: shuffledQuestions[questionNumber % shuffledQuestions.length],
         questionNumber: questionNumber + 1,
         selectedAnswer: null,
         correctAnswer: null
@@ -156,7 +190,13 @@ export const useMath = create<MathState>((set, get) => ({
       questionNumber: 0,
       score: 0,
       selectedAnswer: null,
-      correctAnswer: null
+      correctAnswer: null,
+      consecutiveCorrect: 0,
+      consecutiveWrong: 0
     });
+  },
+
+  setDifficulty: (difficulty: 'beginner' | 'intermediate' | 'advanced') => {
+    set({ currentDifficulty: difficulty });
   }
 }));
