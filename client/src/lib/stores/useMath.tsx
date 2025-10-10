@@ -65,8 +65,20 @@ export const useMath = create<MathState>((set, get) => ({
     });
   },
   
-  playLesson: () => {
+  playLesson: async () => {
+    const { currentLesson } = get();
     set({ isPlaying: true });
+    
+    // Save lesson progress to backend
+    try {
+      await fetch(`/api/progress/lesson/${currentLesson.id}`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Failed to save lesson progress:', error);
+    }
+    
     // Auto-stop lesson after duration
     setTimeout(() => {
       set({ isPlaying: false });
@@ -102,10 +114,26 @@ export const useMath = create<MathState>((set, get) => ({
     });
   },
   
-  nextQuestion: () => {
-    const { questionNumber, totalQuestions } = get();
+  nextQuestion: async () => {
+    const { questionNumber, totalQuestions, score } = get();
     
     if (questionNumber >= totalQuestions) {
+      // Save quiz score to backend
+      try {
+        await fetch('/api/progress/quiz', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            score,
+            totalQuestions,
+            difficulty: 'beginner', // TODO: Make this dynamic
+          }),
+          credentials: 'include',
+        });
+      } catch (error) {
+        console.error('Failed to save quiz score:', error);
+      }
+      
       set({
         gamePhase: 'completed',
         currentQuestion: null

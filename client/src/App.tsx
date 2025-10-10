@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import "@fontsource/inter";
 import Homepage from "./components/Homepage";
@@ -8,6 +8,8 @@ import AdventureMode from "./components/AdventureMode";
 import NavigationBar from "./components/NavigationBar";
 import AudioManager from "./components/AudioManager";
 import VoiceManager from "./components/VoiceManager";
+import AuthModal from "./components/AuthModal";
+import { useAuth } from "./lib/stores/useAuth";
 
 // Define control keys for classroom navigation
 const controls = [
@@ -22,6 +24,12 @@ export type AppMode = 'home' | 'learning' | 'adventure';
 
 function App() {
   const [currentMode, setCurrentMode] = useState<AppMode>('home');
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const { checkAuth, user } = useAuth();
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
 
   const renderContent = () => {
     switch (currentMode) {
@@ -42,7 +50,15 @@ function App() {
         <VoiceManager />
         
         {/* Navigation Bar */}
-        <NavigationBar currentMode={currentMode} onModeChange={setCurrentMode} />
+        <NavigationBar 
+          currentMode={currentMode} 
+          onModeChange={setCurrentMode}
+          onAuthClick={() => setShowAuthModal(true)}
+          user={user}
+        />
+        
+        {/* Auth Modal */}
+        <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
         
         {/* Main Content */}
         <Suspense fallback={

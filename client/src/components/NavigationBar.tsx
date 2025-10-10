@@ -1,15 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useAudio } from '../lib/stores/useAudio';
+import { useAuth, type AuthUser } from '../lib/stores/useAuth';
 import type { AppMode } from '../App';
 
 interface NavigationBarProps {
   currentMode: AppMode;
   onModeChange: (mode: AppMode) => void;
+  onAuthClick: () => void;
+  user: AuthUser | null;
 }
 
-const NavigationBar: React.FC<NavigationBarProps> = ({ currentMode, onModeChange }) => {
+const NavigationBar: React.FC<NavigationBarProps> = ({ currentMode, onModeChange, onAuthClick, user }) => {
   const { isMuted, toggleMute } = useAudio();
+  const { logout } = useAuth();
 
   const navItems = [
     { id: 'home', label: 'Home', icon: '🏠', mode: 'home' as AppMode },
@@ -55,6 +59,32 @@ const NavigationBar: React.FC<NavigationBarProps> = ({ currentMode, onModeChange
             </motion.button>
           ))}
         </div>
+
+        {/* User Info or Auth Button */}
+        {user ? (
+          <div className="flex items-center space-x-2">
+            <div className="bg-white/60 px-4 py-2 rounded-2xl">
+              <span className="font-bold text-blue-600">👤 {user.displayName || user.username}</span>
+            </div>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => logout()}
+              className="px-4 py-2 rounded-2xl bg-red-400 text-white font-bold hover:bg-red-500"
+            >
+              Logout
+            </motion.button>
+          </div>
+        ) : (
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={onAuthClick}
+            className="px-4 py-2 rounded-2xl bg-gradient-to-r from-green-400 to-blue-500 text-white font-bold hover:from-green-500 hover:to-blue-600"
+          >
+            Login / Sign Up
+          </motion.button>
+        )}
 
         {/* Sound Control */}
         <motion.button
