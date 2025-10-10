@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    font-family: 'Baloo Bhai 2', 'Comic Neue', cursive;
+  }
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+}
+
+canvas {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(5deg); }
+}
+
+@keyframes bounce-gentle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); }
+  100% { transform: translateY(100vh) rotate(360deg); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+.bounce-gentle {
+  animation: bounce-gentle 0.6s ease-in-out;
+}
+
+.sparkle {
+  animation: sparkle 1s ease-in-out infinite;
+}
+
+.confetti {
+  animation: confetti-fall 3s linear infinite;
+}
+
+/* Child-friendly button styles */
+.fun-button {
+  @apply px-6 py-4 rounded-3xl font-bold text-lg shadow-lg transform transition-all duration-200;
+}
+
+.fun-button:hover {
+  @apply scale-105 shadow-xl;
+}
+
+.fun-button:active {
+  @apply scale-95;
+}
+
+/* Color themes */
+.sky-blue {
+  background-color: #A8E6FF;
+}
+
+.soft-yellow {
+  background-color: #FFF6A1;
+}
+
+.fresh-green {
+  background-color: #7ED957;
+}
+
+.warm-orange {
+  background-color: #FFB366;
+}
