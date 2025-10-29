@@ -4,9 +4,10 @@ import * as THREE from 'three';
 
 interface StudentProps {
   position: [number, number, number];
+  rotation?: [number, number, number];
 }
 
-const Student: React.FC<StudentProps> = ({ position }) => {
+const Student: React.FC<StudentProps> = ({ position, rotation = [0, 0, 0] }) => {
   const studentRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Mesh>(null);
   
@@ -36,7 +37,7 @@ const Student: React.FC<StudentProps> = ({ position }) => {
   });
 
   return (
-    <group ref={studentRef} position={position}>
+    <group ref={studentRef} position={position} rotation={rotation}>
       {/* Head */}
       <mesh ref={headRef} position={[0, 1.3, 0]} castShadow>
         <sphereGeometry args={[0.18, 16, 16]} />

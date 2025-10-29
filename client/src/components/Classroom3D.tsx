@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import Teacher from './Teacher';
 import Student from './Student';
 import Blackboard from './Blackboard';
+import CameraBackground from './CameraBackground';
 import { useClassroom } from '../lib/stores/useClassroom';
 
 const Classroom3D: React.FC = () => {
@@ -68,13 +69,12 @@ const Classroom3D: React.FC = () => {
       </mesh>
 
       {/* Walls */}
-      {/* Back Wall */}
+      {/* Blue walls as base/fallback */}
       <mesh position={[0, 3, -5]} receiveShadow>
         <planeGeometry args={[12, 6]} />
         <meshLambertMaterial color="#A8E6FF" />
       </mesh>
 
-      {/* Side Walls */}
       <mesh position={[-6, 3, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[10, 6]} />
         <meshLambertMaterial color="#A8E6FF" />
@@ -84,6 +84,25 @@ const Classroom3D: React.FC = () => {
         <planeGeometry args={[10, 6]} />
         <meshLambertMaterial color="#A8E6FF" />
       </mesh>
+
+      {/* Camera background overlays - these will show on top of blue walls when camera is available */}
+      <CameraBackground 
+        position={[0, 3, -4.99]} 
+        rotation={[0, 0, 0]}
+        scale={[12, 6]}
+      />
+
+      <CameraBackground 
+        position={[-5.99, 3, 0]} 
+        rotation={[0, Math.PI / 2, 0]}
+        scale={[10, 6]}
+      />
+
+      <CameraBackground 
+        position={[5.99, 3, 0]} 
+        rotation={[0, -Math.PI / 2, 0]}
+        scale={[10, 6]}
+      />
 
       {/* Ceiling */}
       <mesh position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
@@ -116,16 +135,91 @@ const Classroom3D: React.FC = () => {
             <boxGeometry args={[1.5, 0.1, 0.8]} />
             <meshLambertMaterial color="#FFF6A1" />
           </mesh>
-          {/* Student at desk */}
-          <Student position={[0, 0.5, -0.2]} />
+          {/* Student at desk - Facing blackboard and positioned closer to bench */}
+          <Student position={[0, 0.5, 0.2]} rotation={[0, Math.PI, 0]} />
         </group>
       ))}
 
-      {/* Teacher's Area */}
-      <Teacher position={[-1.5, 0, -3]} />
+      {/* Additional student desks in corners and borders */}
+      {/* Back corner students */}
+      <group position={[-3.5, 0.4, 3.5]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.2, 0.1, 0.8]} />
+          <meshLambertMaterial color="#FFF6A1" />
+        </mesh>
+        {/* Desk legs */}
+        {[-0.5, 0.5].map((x, i) =>
+          [-0.3, 0.3].map((z, j) => (
+            <mesh key={`backL-${i}-${j}`} position={[x, -0.3, z]} castShadow>
+              <boxGeometry args={[0.08, 0.6, 0.08]} />
+              <meshLambertMaterial color="#D2691E" />
+            </mesh>
+          ))
+        )}
+        {/* Student facing blackboard */}
+        <Student position={[0, 0.5, 0.2]} rotation={[0, Math.PI, 0]} />
+      </group>
 
-      {/* Blackboard */}
-      <Blackboard position={[0, 2, -4.8]} />
+      <group position={[3.5, 0.4, 3.5]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.2, 0.1, 0.8]} />
+          <meshLambertMaterial color="#FFF6A1" />
+        </mesh>
+        {/* Desk legs */}
+        {[-0.5, 0.5].map((x, i) =>
+          [-0.3, 0.3].map((z, j) => (
+            <mesh key={`backR-${i}-${j}`} position={[x, -0.3, z]} castShadow>
+              <boxGeometry args={[0.08, 0.6, 0.08]} />
+              <meshLambertMaterial color="#D2691E" />
+            </mesh>
+          ))
+        )}
+        {/* Student facing blackboard */}
+        <Student position={[0, 0.5, 0.2]} rotation={[0, Math.PI, 0]} />
+      </group>
+
+      {/* Side border students */}
+      <group position={[-4, 0.4, 0.5]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.2, 0.1, 0.8]} />
+          <meshLambertMaterial color="#FFF6A1" />
+        </mesh>
+        {/* Desk legs */}
+        {[-0.5, 0.5].map((x, i) =>
+          [-0.3, 0.3].map((z, j) => (
+            <mesh key={`sideL-${i}-${j}`} position={[x, -0.3, z]} castShadow>
+              <boxGeometry args={[0.08, 0.6, 0.08]} />
+              <meshLambertMaterial color="#D2691E" />
+            </mesh>
+          ))
+        )}
+        {/* Student facing blackboard */}
+        <Student position={[0, 0.5, 0.2]} rotation={[0, Math.PI, 0]} />
+      </group>
+
+      <group position={[4, 0.4, 0.5]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.2, 0.1, 0.8]} />
+          <meshLambertMaterial color="#FFF6A1" />
+        </mesh>
+        {/* Desk legs */}
+        {[-0.5, 0.5].map((x, i) =>
+          [-0.3, 0.3].map((z, j) => (
+            <mesh key={`sideR-${i}-${j}`} position={[x, -0.3, z]} castShadow>
+              <boxGeometry args={[0.08, 0.6, 0.08]} />
+              <meshLambertMaterial color="#D2691E" />
+            </mesh>
+          ))
+        )}
+        {/* Student facing blackboard */}
+        <Student position={[0, 0.5, 0.2]} rotation={[0, Math.PI, 0]} />
+      </group>
+
+      {/* Teacher's Area - Moved to left corner away from blackboard */}
+      <Teacher position={[-4, 0, -2]} />
+
+      {/* Blackboard - Positioned higher and moved back for bigger size */}
+      <Blackboard position={[0, 2.5, -4.8]} />
 
       {/* Classroom Decorations */}
       {/* Window on side wall with dynamic sky color */}
